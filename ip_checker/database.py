@@ -81,6 +81,16 @@ def get_all_records():
     connection.close()
     return records
 
+def get_flagged_ips():
+    connection = connect_db()
+    cursor = connection.cursor()
+
+    cursor.execute("SELECT ip_address FROM ip_records WHERE flagged = 1")
+    flagged_ips = [row[0] for row in cursor.fetchall()]
+
+    connection.close()
+    return flagged_ips
+
 
 def get_activity_history(status=None):
     connection = connect_db()

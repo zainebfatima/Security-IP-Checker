@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IP Management | Security IP Checker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <div class="dashboard">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h2>Security<span>IP</span></h2>
+                <p>IP Management System</p>
+            </div>
+
+            <nav>
+                <a href="/" class="nav-link">Dashboard</a>
+                <a href="/#ip-checker" class="nav-link">IP Checker</a>
+                <a href="/#recent-activity" class="nav-link">Recent Activity</a>
+                <a href="/flagged" class="nav-link active">IP Management</a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <p>Security IP Checker</p>
+                <span>Version 1.0</span>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <h1>IP Management</h1>
+                    <p>Manage and monitor your saved IP addresses.</p>
+                </div>
+            </header>
+
+            <!-- FLAGGED IPS -->
+            <section>
+                <h2 class="section-title">Flagged IPs</h2>
+
+                <div class="panel">
+                    {% if flagged_records %}
+                    <div class="history-table-wrapper">
+                        <table class="history-table">
+                            <thead>
+                                <tr>
+                                    <th>IP Address</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for flagged_ip in flagged_records %}
+                                <tr>
+                                    <td>{{ flagged_ip }}</td>
+                                    <td>Flagged</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                        <p>No flagged IPs found.</p>
+                    {% endif %}
+                </div>
+            </section>
+
+            <!-- ALL IP RECORDS -->
+            <section>
+                <h2 class="section-title">All IP Records</h2>
+
+                <div class="panel">
+                    {% if records %}
+                    <div class="history-table-wrapper">
+                        <table class="history-table">
+                            <thead>
+                                <tr>
+                                    <th>IP Address</th>
+                                    <th>Flag Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for record in records %}
+                                <tr>
+                                    <td>{{ record[1] }}</td>
+
+                                    <td>
+                                        {% if record[2] == 1 %}
+                                            Flagged
+                                        {% else %}
+                                            Not Flagged
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        <form action="{{ url_for('flagged') }}" method="POST">
+                                            <input
+                                                type="hidden"
+                                                name="ip"
+                                                value="{{ record[1] }}"
+                                            >
+
+                                            {% if record[2] == 1 %}
+                                                <input
+                                                    type="hidden"
+                                                    name="flagged"
+                                                    value="0"
+                                                >
+                                                <button type="submit">Unflag</button>
+                                            {% else %}
+                                                <input
+                                                    type="hidden"
+                                                    name="flagged"
+                                                    value="1"
+                                                >
+                                                <button type="submit">Flag</button>
+                                            {% endif %}
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                        <p>No IP records found yet.</p>
+                    {% endif %}
+                </div>
+            </section>
+
+            <footer class="footer">
+                <p>
+                    Security IP Checker |
+                    Built for IP validation and management
+                </p>
+            </footer>
+
+        </main>
+    </div>
+</body>
+</html>

@@ -21,6 +21,7 @@
                 <a href="#overview" class="nav-link active">Dashboard</a>
                 <a href="#ip-checker" class="nav-link">IP Checker</a>
                 <a href="#recent-activity" class="nav-link">Recent Activity</a>
+                <a href="/flagged" class="nav-link">IP Management</a>
             </nav>
 
             <div class="sidebar-footer">
@@ -102,6 +103,22 @@
 
                         <button type="submit">Check IP</button>
                     </form>
+                    <form action="/" method="POST" enctype="multipart/form-data">
+                        <label for="ips">Bulk IP Input</label>
+
+                        <textarea
+                            id="ips"
+                            name="ips"
+                            rows="5"
+                            placeholder="Paste multiple IP addresses here..."
+                        >
+                        </textarea>
+                        <label for="ip_file">Upload IP File (TXT or csv)</label>
+                        <input type="file" id="ip_file" name="ip_file" accept=".txt, .csv">
+
+                        <button type="submit">Check All IPs</button>
+                    </form>
+
                 </div>
             </section>
 
@@ -110,11 +127,38 @@
                 <h2 class="section-title">IP Check Results</h2>
 
                 <div id="results" class="panel">
-    {% if result %}
-        <p id="resultMessage">{{ result }}</p>
-    {% else %}
-        <p>Your IP check results will appear here.</p>
-    {% endif %}
+   {% if bulk_results %}
+
+    <div class="history-table-wrapper">
+        <table class="history-table">
+
+            <thead>
+                <tr>
+                    <th>IP Address</th>
+                    <th>Status</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in bulk_results %}
+                <tr>
+                    <td>{{ item.ip }}</td>
+                    <td>{{ item.status }}</td>
+                    <td>{{ item.details }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
+
+{% elif result %}
+    <p id="resultMessage">{{ result }}</p>
+
+{% else %}
+    <p>Your IP check results will appear here.</p>
+{% endif %}
 </div>
             </section>
 
@@ -150,6 +194,8 @@
                     </div>
 
                     <!-- HISTORY TABLE -->
+            
+                        
                     {% if history %}
 
                     <div class="history-table-wrapper">
