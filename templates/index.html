@@ -152,6 +152,13 @@
 
         </table>
     </div>
+    <a href="{{ url_for('export_csv') }}" class="btn">
+    Download CSV
+</a>
+
+    <a href="{{ url_for('export_json') }}" class="btn">
+    Download JSON
+</a>
 
 {% elif result %}
     <p id="resultMessage">{{ result }}</p>

@@ -32,6 +32,17 @@ def create_table():
             checked_at TEXT DEFAULT CURRENT_TIMESTAMP
         )
     """)
+    # Stores results from bulk IP reports
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS bulk_reports (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            report_id TEXT NOT NULL,
+            ip_address TEXT NOT NULL,
+            status TEXT NOT NULL,
+            details TEXT NOT NULL,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
 
     connection.commit()
     connection.close()
@@ -189,6 +200,44 @@ def migrate_json_to_db():
     for ip in set(ips) | set(flagged_ips):
         flagged = 1 if ip in flagged_ips else 0
         insert_ip(ip, flagged)
+
+def save_bulk_report(report_id, results):
+    connection = connect_db()
+    cursor = connection.cursor()
+
+    cursor.executemany(
+        """
+        INSERT INTO bulk_reports
+        (report_id, ip_address, status, details)
+        VALUES (?, ?, ?, ?)
+        """,
+        [
+            (report_id, item["ip"], item["status"], item["details"])
+            for item in results
+        ]
+    )
+
+    connection.commit()
+    connection.close()
+
+def get_bulk_report(report_id):
+        connection = connect_db()
+        cursor = connection.cursor()
+
+        cursor.execute(
+        """
+        SELECT ip_address, status, details
+        FROM bulk_reports
+        WHERE report_id = ?
+        ORDER BY id
+        """,
+        (report_id,)
+    )
+
+        records = cursor.fetchall()
+        connection.close()
+
+        return records
 
 
 if __name__ == "__main__":

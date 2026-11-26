@@ -1,6 +1,8 @@
-from flask import Flask, request, render_template, redirect, url_for
+from uuid import uuid4
+from flask import Flask, request, render_template, redirect, url_for, Response, session
 import csv
 import io
+import json
 from ip_checker.validator import check_ip_format, get_ip_version,find_duplicate_ips
 from ip_checker.database import (
     get_flagged_ips,
@@ -10,10 +12,13 @@ from ip_checker.database import (
     insert_ip,
     record_activity,
     get_activity_history,
-    get_dashboard_stats
+    get_dashboard_stats,
+    save_bulk_report,
+    get_bulk_report,
 )
 
 app = Flask(__name__)
+app.secret_key = "your-development-secret-key"
 
 # Make sure both database tables exist
 create_table()
@@ -135,6 +140,13 @@ def hello():
     records = get_all_records()
     flagged_records = get_flagged_ips()
 
+    if bulk_results:
+        report_id = str(uuid4())
+        save_bulk_report(report_id, bulk_results)
+        session["report_id"] = report_id
+
+    
+
     return render_template(
         "index.html",
         result=result,
@@ -145,6 +157,56 @@ def hello():
         records=records,
         flagged_records=flagged_records,
         selected_filter=selected_filter
+    )
+
+@app.route("/export-csv")
+def export_csv():
+    report_id = session.get("report_id")
+
+    if not report_id:
+        return "No bulk report available."
+
+    results = get_bulk_report(report_id)
+
+    output = io.StringIO()
+    writer = csv.writer(output)
+
+    writer.writerow(["IP Address", "Status", "Details"])
+
+    writer.writerows(results)
+
+    return Response(
+        output.getvalue(),
+        mimetype="text/csv",
+        headers={
+            "Content-Disposition": "attachment; filename=ip_report.csv"
+        }
+    )
+
+@app.route("/export-json")
+def export_json():
+    report_id = session.get("report_id")
+
+    if not report_id:
+        return "No bulk report available."
+
+    results = get_bulk_report(report_id)
+
+    report_data = [
+        {
+            "ip_address": row[0],
+            "status": row[1],
+            "details": row[2]
+        }
+        for row in results
+    ]
+
+    return Response(
+        json.dumps(report_data, indent=4),
+        mimetype="application/json",
+        headers={
+            "Content-Disposition": "attachment; filename=ip_report.json"
+        }
     )
 @app.route("/flagged", methods=["GET", "POST"])
 def flagged():
