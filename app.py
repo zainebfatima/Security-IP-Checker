@@ -141,9 +141,17 @@ def hello():
     flagged_records = get_flagged_ips()
 
     if bulk_results:
-        report_id = str(uuid4())
-        save_bulk_report(report_id, bulk_results)
-        session["report_id"] = report_id
+
+        total_ips = len(bulk_results)
+
+    valid_ips = sum(1 for item in bulk_results if item["status"] == "Valid")
+    invalid_ips = sum(1 for item in bulk_results if item["status"] == "Invalid")
+    duplicate_ips = sum(1 for item in bulk_results if item["status"] == "Duplicate")
+    flagged_ips = sum(1 for item in bulk_results if item["status"] == "Flagged")
+        
+    report_id = str(uuid4())
+    save_bulk_report(report_id, bulk_results)
+    session["report_id"] = report_id
 
     
 
@@ -151,6 +159,11 @@ def hello():
         "index.html",
         result=result,
         bulk_results=bulk_results,
+        total_ips=total_ips if bulk_results else 0,
+        valid_ips=valid_ips if bulk_results else 0,
+        invalid_ips=invalid_ips if bulk_results else 0,
+        duplicate_ips=duplicate_ips if bulk_results else 0,
+        flagged_ips=flagged_ips if bulk_results else 0,
         entered_ip=ip,
         history=history,
         stats=stats,
@@ -167,9 +180,24 @@ def export_csv():
         return "No bulk report available."
 
     results = get_bulk_report(report_id)
+    total_ips = len(results)
+
+    valid_ips = sum(1 for row in results if row[1] == "Valid")
+    invalid_ips = sum(1 for row in results if row[1] == "Invalid")
+    duplicate_ips = sum(1 for row in results if row[1] == "Duplicate")
+    flagged_ips = sum(1 for row in results if row[1] == "Flagged")
 
     output = io.StringIO()
     writer = csv.writer(output)
+
+    writer.writerow(["Report ID", report_id])
+    writer.writerow(["Total IPs", total_ips])
+    writer.writerow(["Valid IPs", valid_ips])
+    writer.writerow(["Invalid IPs", invalid_ips])
+    writer.writerow(["Duplicate IPs", duplicate_ips])
+    writer.writerow(["Flagged IPs", flagged_ips])
+
+    writer.writerow([])
 
     writer.writerow(["IP Address", "Status", "Details"])
 
@@ -192,7 +220,18 @@ def export_json():
 
     results = get_bulk_report(report_id)
 
-    report_data = [
+    report_data = {
+    "report_id": report_id,
+
+    "summary": {
+        "total_ips": len(results),
+        "valid_ips": sum(1 for row in results if row[1] == "Valid"),
+        "invalid_ips": sum(1 for row in results if row[1] == "Invalid"),
+        "duplicate_ips": sum(1 for row in results if row[1] == "Duplicate"),
+        "flagged_ips": sum(1 for row in results if row[1] == "Flagged")
+    },
+
+    "results": [
         {
             "ip_address": row[0],
             "status": row[1],
@@ -200,6 +239,7 @@ def export_json():
         }
         for row in results
     ]
+}
 
     return Response(
         json.dumps(report_data, indent=4),

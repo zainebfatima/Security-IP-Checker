@@ -128,6 +128,15 @@
 
                 <div id="results" class="panel">
    {% if bulk_results %}
+   <div class="report-summary">
+    <h3>Report Summary</h3>
+
+    <p>Total IPs: {{ total_ips }}</p>
+    <p>Valid IPs: {{ valid_ips }}</p>
+    <p>Invalid IPs: {{ invalid_ips }}</p>
+    <p>Duplicate IPs: {{ duplicate_ips }}</p>
+    <p>Flagged IPs: {{ flagged_ips }}</p>
+</div>
 
     <div class="history-table-wrapper">
         <table class="history-table">
