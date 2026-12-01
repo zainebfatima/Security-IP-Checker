@@ -107,7 +107,7 @@ def get_activity_history(status=None):
     connection = connect_db()
     cursor = connection.cursor()
 
-    if status in ("Valid", "Invalid"):
+    if status in ("Valid", "Invalid", "Duplicate", "Flagged"):
         cursor.execute(
             """
             SELECT * FROM activity_history

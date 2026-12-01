@@ -207,7 +207,17 @@
                             Invalid IPs
                         </a>
 
-                    </div>
+                        <a href="/?filter=Duplicate#recent-activity"
+                            class="{% if selected_filter == 'Duplicate' %}active{% endif %}">
+                                Duplicate IPs
+                        </a>
+
+                        <a href="/?filter=Flagged#recent-activity"
+                            class="{% if selected_filter == 'Flagged' %}active{% endif %}">
+                                Flagged IPs
+                        </a>
+
+                  
 
                     <!-- HISTORY TABLE -->
             

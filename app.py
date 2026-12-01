@@ -51,6 +51,7 @@ def hello():
     ip = ""
     result = None
     bulk_results = []
+    report_id = None
 
     if request.method == "POST":
         bulk_text = request.form.get("ips", "").strip()
@@ -69,7 +70,15 @@ def hello():
             else:
                 result = "Unsupported file format. Please upload a .txt or .csv file."
 
-        duplicate_candidates = set(find_duplicate_ips(ip_list))
+        cleaned_ips = [
+            check_ip_format(ip)
+            for ip in ip_list
+]
+
+        duplicate_candidates = set(find_duplicate_ips(
+            ip for ip in cleaned_ips
+            if ip != "Invalid IP format"
+))
 
         flagged_ips = set(get_flagged_ips())
 
@@ -96,43 +105,68 @@ def hello():
                 bulk_results.append({"ip": bulk_ip, "status": status, "details": details})
 
             else:
-                if cleaned_ip in duplicate_candidates and cleaned_ip in seen_valid_ips:
-                    version = get_ip_version(cleaned_ip)
-                    version_name = f"IPv{version}"
+                seen_valid_ips.add(cleaned_ip)
+                version = get_ip_version(cleaned_ip)
+                version_name = f"IPv{version}"
 
+                if cleaned_ip in flagged_ips:
+                    record_activity(cleaned_ip, "Flagged", version_name)
+                    result = "Flagged IP"
+                    status = "Flagged"
+                    details = "IP is on the flagged list"
+
+                elif cleaned_ip in duplicate_candidates:
                     record_activity(cleaned_ip, "Duplicate", version_name)
                     result = "Duplicate IP"
                     status = "Duplicate"
                     details = "Duplicate IP"
+
                 else:
-                    seen_valid_ips.add(cleaned_ip)
-                    version = get_ip_version(cleaned_ip)
-                    version_name = f"IPv{version}"
+                    insert_ip(cleaned_ip)
+                    record_activity(cleaned_ip, "Valid", version_name)
+                    result = (
+                    f"IP: {cleaned_ip} is a valid IP address. "
+                    f"Version: {version_name}"
+                        )
+                    status = "Valid"
+                    details = version_name
 
-                    if cleaned_ip in flagged_ips:
-                        record_activity(cleaned_ip, "Flagged", version_name)
-                        result = "Flagged IP"
-                        status = "Flagged"
-                        details = "IP is on the flagged list"
-                    else:
-                        result = process_ip(cleaned_ip)
-                        status = "Valid"
-                        details = version_name
-
-                bulk_results.append({"ip": bulk_ip, "status": status, "details": details})
+                bulk_results.append({
+                    "ip": bulk_ip,
+                    "status": status,
+                    "details": details
+                    })
     else:
         ip = request.args.get("ip", "").strip()
+
+        if request.method == "GET":
+            report_id = session.get("report_id")
+
+    if report_id:
+        saved_results = get_bulk_report(report_id)
+
+        bulk_results = [
+            {
+                "ip": row[0],
+                "status": row[1],
+                "details": row[2]
+            }
+            for row in saved_results
+        ]
 
     if ip:
         result = process_ip(ip)
 
     selected_filter = request.args.get("filter", "All")
 
-    if selected_filter not in ("All", "Valid", "Invalid"):
+    if selected_filter not in ("All", "Valid", "Invalid", "Duplicate", "Flagged",):
         selected_filter = "All"
+        
 
     if selected_filter == "All":
-        history = get_activity_history()
+            history = get_activity_history()
+
+
     else:
         history = get_activity_history(selected_filter)
 
@@ -140,18 +174,21 @@ def hello():
     records = get_all_records()
     flagged_records = get_flagged_ips()
 
+    
+ 
     if bulk_results:
 
         total_ips = len(bulk_results)
 
-    valid_ips = sum(1 for item in bulk_results if item["status"] == "Valid")
-    invalid_ips = sum(1 for item in bulk_results if item["status"] == "Invalid")
-    duplicate_ips = sum(1 for item in bulk_results if item["status"] == "Duplicate")
-    flagged_ips = sum(1 for item in bulk_results if item["status"] == "Flagged")
-        
-    report_id = str(uuid4())
-    save_bulk_report(report_id, bulk_results)
-    session["report_id"] = report_id
+        valid_ips = sum(1 for item in bulk_results if item["status"] == "Valid")
+        invalid_ips = sum(1 for item in bulk_results if item["status"] == "Invalid")
+        duplicate_ips = sum(1 for item in bulk_results if item["status"] == "Duplicate")
+        flagged_ips = sum(1 for item in bulk_results if item["status"] == "Flagged")
+
+    if request.method == "POST":   
+        report_id = str(uuid4())
+        save_bulk_report(report_id, bulk_results)
+        session["report_id"] = report_id
 
     
 
@@ -261,11 +298,12 @@ def flagged():
 
     records = get_all_records()
     flagged_records = get_flagged_ips()
-
+    
     return render_template(
         "flagged.html",
         records=records,
-        flagged_records=flagged_records
+        flagged_records=flagged_records,
+        bulk_results=[]
     )
 
 @app.route("/check")
