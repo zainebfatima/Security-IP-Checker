@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account | Security IP Checker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <main class="auth-layout">
+        <section class="auth-card" aria-labelledby="register-title">
+            <a class="auth-brand" href="{{ url_for('login') }}">
+                Security<span>IP</span>
+            </a>
+            <p class="auth-eyebrow">Create a private workspace</p>
+            <h1 id="register-title">Create your account</h1>
+            <p class="auth-description">
+                Keep IP validation, reputation checks, and flagged records in one place.
+            </p>
+
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    <div class="auth-flashes" role="status">
+                        {% for message in messages %}
+                            <p class="auth-flash">{{ message }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <form action="{{ url_for('register') }}" method="POST">
+                <label for="username">Username</label>
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    value="{{ username or '' }}"
+                    autocomplete="username"
+                    required
+                >
+
+                <label for="email">Email</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    value="{{ email or '' }}"
+                    autocomplete="email"
+                    required
+                >
+
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    autocomplete="new-password"
+                    required
+                >
+
+                <div id="password-requirements" aria-live="polite">
+                    <p id="length-check">✗ At least 8 characters</p>
+                    <p id="uppercase-check">✗ One uppercase letter (A-Z)</p>
+                    <p id="lowercase-check">✗ One lowercase letter (a-z)</p>
+                    <p id="number-check">✗ One number (0-9)</p>
+                    <p id="special-check">✗ One special character (!@#$%)</p>
+                </div>
+
+                <button
+                    type="button"
+                    aria-pressed="false"
+                    onclick="togglePassword(this)"
+                >
+                    Show Password
+                </button>
+                <button class="auth-submit" type="submit">Create Account</button>
+
+                <div class="auth-links">
+                    <span>Already have an account?</span>
+                    <a href="{{ url_for('login') }}">Sign in</a>
+                </div>
+            </form>
+
+            <p class="auth-footer">
+                Security IP Checker · Private IP validation and monitoring
+            </p>
+        </section>
+    </main>
+
+    <script>
+        function togglePassword(button) {
+            const passwordField = document.getElementById("password");
+            const isVisible = passwordField.type === "password";
+            passwordField.type = isVisible ? "text" : "password";
+            button.textContent = isVisible ? "Hide Password" : "Show Password";
+            button.setAttribute("aria-pressed", String(isVisible));
+        }
+
+        const passwordInput = document.getElementById("password");
+
+        passwordInput.addEventListener("input", function () {
+            const password = passwordInput.value;
+            updateRequirement("length-check", password.length >= 8);
+            updateRequirement("uppercase-check", /[A-Z]/.test(password));
+            updateRequirement("lowercase-check", /[a-z]/.test(password));
+            updateRequirement("number-check", /[0-9]/.test(password));
+            updateRequirement("special-check", /[^A-Za-z0-9]/.test(password));
+        });
+
+        function updateRequirement(id, isValid) {
+            const requirement = document.getElementById(id);
+            const text = requirement.textContent.substring(2);
+            requirement.textContent = (isValid ? "✓ " : "✗ ") + text;
+            requirement.classList.toggle("is-valid", isValid);
+        }
+    </script>
+</body>
+</html>

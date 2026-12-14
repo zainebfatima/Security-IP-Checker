@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Security IP Checker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <main class="auth-layout">
+        <section class="auth-card" aria-labelledby="login-title">
+            <a class="auth-brand" href="{{ url_for('login') }}">
+                Security<span>IP</span>
+            </a>
+            <p class="auth-eyebrow">Private security workspace</p>
+            <h1 id="login-title">Welcome back</h1>
+            <p class="auth-description">
+                Sign in to validate IPs and review your network activity.
+            </p>
+
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    <div class="auth-flashes" role="status">
+                        {% for message in messages %}
+                            <p class="auth-flash">{{ message }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <form action="{{ url_for('login') }}" method="POST">
+
+                <label for="username">Username</label>
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    autocomplete="username"
+                    required
+                >
+
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    autocomplete="current-password"
+                    required
+                >
+                <button
+                    type="button"
+                    aria-pressed="false"
+                    onclick="togglePassword(this)"
+                >
+                    Show Password
+                </button>
+                <button class="auth-submit" type="submit">Sign In</button>
+
+                <div class="auth-links">
+                    <a href="{{ url_for('forgot_password') }}">Forgot password?</a>
+                    <a href="{{ url_for('register') }}">Create an account</a>
+                </div>
+            </form>
+
+            <p class="auth-footer">
+                Security IP Checker · Private IP validation and monitoring
+            </p>
+        </section>
+    </main>
+
+    <script>
+        function togglePassword(button) {
+            const passwordField = document.getElementById("password");
+            const isVisible = passwordField.type === "password";
+            passwordField.type = isVisible ? "text" : "password";
+            button.textContent = isVisible ? "Hide Password" : "Show Password";
+            button.setAttribute("aria-pressed", String(isVisible));
+        }
+    </script>
+</body>
+</html>
