@@ -133,9 +133,6 @@ def send_password_reset_email(email_address, reset_link):
         app.logger.error("Password reset email could not be sent: %s", error)
         return False
 
-# Make sure both database tables exist
-create_table()
-
 def _log_api_request_failure(provider, error):
     status_code = getattr(getattr(error, "response", None), "status_code", None)
     if status_code == 429:
@@ -814,6 +811,7 @@ def check():
     return process_ip(ip)
 
 if __name__ == "__main__":
+    create_table()
     host = os.getenv("HOST", "127.0.0.1")
     port = int(os.getenv("PORT", "5000"))
     app.run(
