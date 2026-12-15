@@ -22,10 +22,14 @@ print("DATABASE CONFIG:", {
     "PSYCOPG_AVAILABLE": psycopg is not None
 })
 
+VERCEL_ENV = (os.getenv("VERCEL_ENV") or "").strip().lower()
 IS_PRODUCTION = os.getenv(
     "FLASK_ENV",
     os.getenv("ENVIRONMENT", "development")
 ).lower() in ("production", "prod")
+REQUIRES_POSTGRES = (
+    IS_PRODUCTION or VERCEL_ENV in ("production", "preview")
+)
 
 
 def _validate_production_database_url(database_url):
@@ -53,7 +57,7 @@ def _validate_production_database_url(database_url):
         )
 
 
-if IS_PRODUCTION:
+if REQUIRES_POSTGRES:
     _validate_production_database_url(DATABASE_URL)
     if psycopg is None:
         raise RuntimeError(

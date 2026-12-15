@@ -19,6 +19,7 @@ _database_patcher = patch.object(
     Path(_test_database_dir.name) / "test_ip_records.db"
 )
 _database_patcher.start()
+database.create_table()
 
 import app as app_module
 
