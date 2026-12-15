@@ -3,3 +3,8 @@ _pycache_/
 *.pyc
 .env
 ip_records.db
+ip_records_backup.db
+ip_records.json
+ip_records.csv
+ip_report.txt
+__pycache__/

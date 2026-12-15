@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: security-ip-checker
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m waitress --host=0.0.0.0 --port=$PORT app:app
+    healthCheckPath: /health
+    envVars:
+      - key: FLASK_SECRET_KEY
+        generateValue: true
+      - key: FLASK_ENV
+        value: production
+      - key: FLASK_DEBUG
+        value: false
+      - key: FLASK_TESTING
+        value: false
+      - key: SESSION_COOKIE_SECURE
+        value: true
+      - key: DB_FILE
+        value: /var/data/ip_records.db
+      - key: APP_BASE_URL
+        sync: false
+      - key: ABUSEIPDB_API_KEY
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: 587
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+    disk:
+      name: security-ip-data
+      mountPath: /var/data
+      sizeGB: 1

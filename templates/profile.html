@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | Security IP Checker</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <h1>My Profile</h1>
+
+    <div>
+        <p><strong>Username:</strong> {{ user[0] }}</p>
+        <p><strong>Email:</strong> {{ user[1] }}</p>
+        <p><strong>Account Created:</strong> {{ user[2] }}</p>
+    </div>
+
+    <a href="{{ url_for('hello') }}">Back to Dashboard</a>
+
+</body>
+</html>
