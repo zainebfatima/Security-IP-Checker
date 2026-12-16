@@ -97,17 +97,18 @@ class TestIPCheckerRoutes(unittest.TestCase):
         api_response = make_api_response({"data": reputation_data})
 
         with mock_route_dependencies():
-            with patch.object(
-                app_module, "get_asn_info", return_value={"asn": "15169"}
-            ):
+            with patch.object(app_module, "ABUSEIPDB_API_KEY", "test-only-key"):
                 with patch.object(
-                    app_module.requests, "get", return_value=api_response
-                ) as api_get:
-                    response = self.client.post(
-                        "/",
-                        data={"ip": "8.8.8.8"},
-                        follow_redirects=True
-                    )
+                    app_module, "get_asn_info", return_value={"asn": "15169"}
+                ):
+                    with patch.object(
+                        app_module.requests, "get", return_value=api_response
+                    ) as api_get:
+                        response = self.client.post(
+                            "/",
+                            data={"ip": "8.8.8.8"},
+                            follow_redirects=True
+                        )
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json["reputation_data"], reputation_data)
