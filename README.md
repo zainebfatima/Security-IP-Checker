@@ -1,6 +1,6 @@
 # Security IP Checker
 
-Security IP Checker is a Python-based cybersecurity application that validates, classifies, tracks, and analyzes IP address records through a web dashboard and a command-line interface.
+Security IP Checker is a Python application for validating IP addresses, identifying IPv4 and IPv6 versions, managing IP records, and reviewing activity through a web dashboard or command-line interface.
 
 *Live demo:* [Open Security IP Checker](https://security-ip-checker.vercel.app)
 
@@ -99,6 +99,8 @@ Security IP Checker is a Python-based cybersecurity application that validates, 
    ```bash
    python app.py
    ```
+
+   Open [http://127.0.0.1:5000](http://127.0.0.1:5000) in your browser.
 
 6. Run the test suite:
 
