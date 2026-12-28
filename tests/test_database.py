@@ -6,6 +6,7 @@ import subprocess
 import sys
 from unittest.mock import Mock
 from unittest.mock import patch
+from dotenv import dotenv_values
 
 from ip_checker.database import (
     create_table,
@@ -64,6 +65,46 @@ class TestPostgresQueryAdapter(unittest.TestCase):
 
 
 class TestProductionStartup(unittest.TestCase):
+
+    def test_env_example_starts_local_app_with_sqlite(self):
+        project_root = Path(__file__).resolve().parents[1]
+        template_environment = dotenv_values(project_root / ".env.example")
+        environment = os.environ.copy()
+        environment.pop("VERCEL_ENV", None)
+        environment.pop("ENVIRONMENT", None)
+        environment.update({
+            key: value
+            for key, value in template_environment.items()
+            if value is not None
+        })
+        environment.update({
+            "FLASK_SECRET_KEY": "local-test-secret-for-env-example-subprocess",
+            "PYTHON_DOTENV_DISABLED": "1",
+        })
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            environment["DB_FILE"] = str(Path(temp_dir) / "local.db")
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    "-c",
+                    "import sqlite3; import app; "
+                    "from ip_checker import database; "
+                    "assert not app.is_production; "
+                    "assert not database.USE_POSTGRES; "
+                    "assert app.app.config['SESSION_COOKIE_SECURE'] is False; "
+                    "connection = database.connect_db(); "
+                    "assert isinstance(connection, sqlite3.Connection); "
+                    "connection.close()",
+                ],
+                cwd=project_root,
+                env=environment,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_application_refuses_missing_or_invalid_production_database_url(self):
         project_root = Path(__file__).resolve().parents[1]
